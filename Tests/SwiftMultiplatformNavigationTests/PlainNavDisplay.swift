@@ -52,8 +52,8 @@ private final class PoppedKeysTracker {
 /// * The active `Scene` comes from `sceneStrategy`, wrapped in `sceneDecorators`.
 /// * When a `contentKey` disappears from the back stack, every decorator's
 ///   `onPop(contentKey:)` runs (in reverse decorator order), purging that entry's state.
-/// * Entries on the back stack but not in the current scene keep their retained values: their
-///   `RetainedValuesStore` is switched to retaining before the pass's removals apply.
+/// * Entries on the back stack but not in the current scene keep their retained values: a store keeps
+///   them from when its content leaves.
 func NavDisplay(backStack: NavBackStack,
                        entryDecorators: [any NavEntryDecorator] = [],
                        sceneStrategy: any SceneStrategy = SinglePaneSceneStrategy(),
@@ -71,7 +71,6 @@ func NavDisplay(backStack: NavBackStack,
     let poppedTracker = remember { PoppedKeysTracker() }
     let decoratorsRef = rememberUpdatedState(entryDecorators)
 
-    var renderedContentKeys = Set<String>()
     var sceneEntries: [NavEntry] = []
     sceneEntries.reserveCapacity(stackKeys.count)
     for key in stackKeys {
@@ -89,10 +88,7 @@ func NavDisplay(backStack: NavBackStack,
             SwiftMultiplatformRuntime.key(contentKey) { wrapped() }
         }
         sceneEntries.append(NavEntry(key: raw.key, contentKey: contentKey, metadata: raw.metadata,
-                                     content: {
-                                         renderedContentKeys.insert(contentKey)
-                                         movable()
-                                     }))
+                                     content: { movable() }))
     }
 
     let context = SceneStrategyContext(availableWidth: availableWidth, onBack: { onBack?() })
@@ -104,22 +100,6 @@ func NavDisplay(backStack: NavBackStack,
             decoratedScene = { decorator.decorate(resolved) { previous() } }
         }
         decoratedScene()
-    }
-
-    // Entries still on the back stack but not in the current scene must keep their retained
-    // values: set retaining during composition so it holds when this pass's removals are applied.
-    let hiddenContentKeys = allContentKeys.subtracting(renderedContentKeys)
-    if !hiddenContentKeys.isEmpty {
-        for decorator in decoratorsRef.value {
-            if let retained = decorator as? RetainedValuesStoreNavEntryDecorator {
-                for contentKey in hiddenContentKeys {
-                    let store = retained.registry.store(for: contentKey)
-                    if !store.isDisposed, !store.isRetainingExitedValues {
-                        store.enableRetainingExitedValues()
-                    }
-                }
-            }
-        }
     }
 
     SideEffect {

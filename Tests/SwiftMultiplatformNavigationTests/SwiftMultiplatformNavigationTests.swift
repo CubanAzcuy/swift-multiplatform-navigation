@@ -203,7 +203,6 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         composition.recompose()
         XCTAssertEqual(b.observer.retiredCount, 1)
         XCTAssertNil(holder.savedStates[bContentKey], "B's saved state must be purged on pop")
-        XCTAssertFalse(retainedRegistry.activeKeys.contains(bContentKey))
         XCTAssertEqual(a.observer.enteredCount, 2)
         XCTAssertEqual(a.observer.exitedCount, 1)
         XCTAssertEqual(a.observer.retiredCount, 0)

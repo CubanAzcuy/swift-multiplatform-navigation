@@ -54,69 +54,18 @@ public final class SaveableStateHolderNavEntryDecorator: NavEntryDecorator {
 
 // MARK: - 2. Retained values
 
-/// Owns one `ManagedRetainedValuesStore` per entry `contentKey`
-/// (androidx.navigation3's `RetainedValuesStoreRegistry`).
-public final class RetainedValuesStoreRegistry {
-    private var stores: [String: ManagedRetainedValuesStore] = [:]
-
-    public init() {}
-
-    /// The store for an entry; created on first use and kept while the entry is on the stack.
-    public func store(for contentKey: String) -> ManagedRetainedValuesStore {
-        if let store = stores[contentKey] { return store }
-        let store = ManagedRetainedValuesStore()
-        stores[contentKey] = store
-        return store
-    }
-
-    /// Retires everything an entry kept (`onRetired` fires) and drops its store.
-    public func clearChild(key contentKey: String) {
-        guard let store = stores.removeValue(forKey: contentKey) else { return }
-        store.dispose()
-    }
-
-    /// Retires every entry's kept values (Compose: n/a — teardown).
-    public func clearAll() {
-        for store in stores.values { store.dispose() }
-        stores.removeAll()
-    }
-
-    /// Content keys that still have a store.
-    public var activeKeys: Set<String> { Set(stores.keys) }
-}
-
 /// Provides each entry its own `LocalRetainedValuesStore` so `retain` keeps values alive while the
 /// entry is hidden under another one (androidx.navigation3's `RetainedValuesStoreNavEntryDecorator`).
 /// `onPop` retires everything the entry kept.
-///
-/// Retaining is enabled when an entry leaves the screen while still on the back stack, and disabled again
-/// after a pass in which the entry was composed, so ordinary conditional content inside a visible screen
-/// still retires.
 public final class RetainedValuesStoreNavEntryDecorator: NavEntryDecorator {
     public let registry: RetainedValuesStoreRegistry
 
-    public init(registry: RetainedValuesStoreRegistry = RetainedValuesStoreRegistry()) {
-        self.registry = registry
-    }
+    public init(registry: RetainedValuesStoreRegistry = RetainedValuesStoreRegistry()) { self.registry = registry }
 
     public func decorate(_ entry: NavEntry, content: @escaping () -> Void) {
-        let store = registry.store(for: entry.contentKey)
-        LocalRetainedValuesStoreProvider(store, content: content)
-        // Forgotten before the content (reverse order), so what it retains is kept when the entry leaves the screen.
-        DisposableEffect(entry.contentKey) {
-            return { if !store.isDisposed, !store.isRetainingExitedValues { store.enableRetainingExitedValues() } }
-        }
-        // The entry was composed in this pass: anything left in the store is stale.
-        SideEffect {
-            if !store.isDisposed, store.isRetainingExitedValues {
-                store.disableRetainingExitedValues()
-            }
-        }
+        registry.LocalRetainedValuesStoreProvider(entry.contentKey, content: content)
     }
-
-    public func onPop(contentKey: String) {
-        registry.clearChild(key: contentKey)
-    }
+    public func onPop(contentKey: String) { registry.clearChild(contentKey) }
 }
 
 // MARK: - 3. Focus restore

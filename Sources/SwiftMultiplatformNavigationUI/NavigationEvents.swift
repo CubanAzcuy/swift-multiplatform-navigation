@@ -138,7 +138,7 @@ final class NavigationEvents {
 
 func rememberNavigationEvents(_ onEvent: ((NavigationEvent) -> Void)?) -> NavigationEvents {
     let restored = rememberSaveable(saver: Saver<Bool, Bool>(save: { _ in true }, restore: { _ in true })) { false }
-    let events = remember { NavigationEvents(restored: restored.value) }
+    let events = remember { NavigationEvents(restored: restored) }
     events.onEvent = onEvent
     events.scope = rememberCoroutineScope()
     return events

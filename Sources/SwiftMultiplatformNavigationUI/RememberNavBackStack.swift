@@ -49,7 +49,7 @@ public func rememberNavBackStack(keys: [AnyNavKey], registry: NavKeyRegistry, fi
     let saver = Saver<NavBackStack, Saved>(
         save: { (try? $0.save(using: registry)).map { saved($0) } },
         restore: { try? NavBackStack.restore(from: data($0), using: registry) })
-    return rememberSaveable(saver: saver, file: file, line: line, column: column) { NavBackStack(initial: keys) }.value
+    return rememberSaveable(saver: saver, file: file, line: line, column: column) { NavBackStack(initial: keys) }
 }
 
 /// Results handed back between entries (`ResultStoreNavEntryDecorator`), saved with the screen's state.
@@ -57,6 +57,6 @@ public func rememberNavResultStore(file: StaticString = #fileID, line: UInt = #l
     let saver = Saver<NavResultStore, [String: Any]>(
         save: { $0.performSave().mapValues { saved($0) as Any } },
         restore: { kept in NavResultStore.restore(from: kept.compactMapValues { ($0 as? Saved).map { data($0) } }) })
-    return rememberSaveable(saver: saver, file: file, line: line, column: column) { NavResultStore() }.value
+    return rememberSaveable(saver: saver, file: file, line: line, column: column) { NavResultStore() }
 }
 #endif

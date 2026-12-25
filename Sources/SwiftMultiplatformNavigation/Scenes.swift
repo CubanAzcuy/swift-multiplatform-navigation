@@ -124,9 +124,16 @@ public struct SplitViewScene: Scene {
 public struct SplitViewSceneStrategy: SceneStrategy {
     public let minWidth: Double
 
+    #if os(Android) || os(Linux)
+    /// From 840 wide, where Google's list-detail starts its second pane (the expanded width class).
+    public init(minWidth: Double = 840) {
+        self.minWidth = minWidth
+    }
+    #else
     public init(minWidth: Double = 600) {
         self.minWidth = minWidth
     }
+    #endif
 
     public func calculateScene(entries: [NavEntry], context: SceneStrategyContext) -> (any Scene)? {
         guard context.availableWidth >= minWidth, entries.count >= 2 else { return nil }

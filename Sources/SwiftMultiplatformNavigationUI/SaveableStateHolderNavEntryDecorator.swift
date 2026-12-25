@@ -18,12 +18,13 @@
 import SwiftMultiplatformRuntime
 import SwiftMultiplatformNavigation
 
-/// `rememberSaveable` per entry, kept while the entry is on the back stack, also through process death.
+/// `rememberSaveable` and `rememberSaveableCodable` per entry, kept while the entry is on the back stack, also through process death.
 public func rememberSaveableStateHolderNavEntryDecorator(file: StaticString = #fileID, line: UInt = #line,
                                                          column: UInt = #column) -> SaveableStateHolderNavEntryDecorator {
     let holder = rememberSaveableStateHolder(file: file, line: line, column: column)
-    return remember(ObjectIdentifier(holder), file: file, line: line, column: column &+ 1) {
-        SaveableStateHolderNavEntryDecorator(saveableStateHolder: holder)
+    let codable = rememberCodableStateHolder(file: file, line: line, column: column &+ 2)
+    return remember(ObjectIdentifier(holder), ObjectIdentifier(codable), file: file, line: line, column: column &+ 1) {
+        SaveableStateHolderNavEntryDecorator(holder: codable, saveableStateHolder: holder)
     }
 }
 #endif

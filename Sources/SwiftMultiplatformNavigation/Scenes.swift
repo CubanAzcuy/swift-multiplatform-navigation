@@ -99,6 +99,8 @@ public struct SplitViewScene: Scene {
     /// The detail pane.
     public let detail: NavEntry
     public let content: () -> Void
+    /// Whether `content` was given: a display lays out only the panes of a scene that has none of its own.
+    public let hasOwnContent: Bool
 
     public var key: String { "SplitViewScene" }
 
@@ -109,6 +111,7 @@ public struct SplitViewScene: Scene {
         self.detail = detail
         // What a back leaves. With only the two panes there is nothing to go back to here.
         self.previousEntries = entries.count > 2 ? Array(entries.dropLast()) : []
+        self.hasOwnContent = content != nil
         self.content = content ?? {
             primary.content()
             detail.content()

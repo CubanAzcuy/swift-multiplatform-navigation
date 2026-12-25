@@ -23,12 +23,8 @@ public protocol NavKey: Hashable, Codable, Sendable {
 
 public extension NavKey {
     static var navTypeId: String {
-        #if os(Android) || os(Linux)
         // A private type's name has its address in it, which changes with every launch and would lose a saved stack.
         String(reflecting: Self.self).split(separator: ".").filter { !$0.hasPrefix("(unknown context at") }.joined(separator: ".")
-        #else
-        String(reflecting: Self.self)
-        #endif
     }
 }
 
@@ -167,7 +163,7 @@ public enum PaneRole: String, Codable, Sendable {
     case dialog
 }
 
-/// One toolbar action (Compose: n/a — platform chrome reads these).
+/// One toolbar action, of `NavToolbarSpec` (Compose: n/a).
 public struct NavActionItem: Equatable, Sendable {
     public let id: String
     public let title: String
@@ -186,7 +182,8 @@ public struct NavActionItem: Equatable, Sendable {
     }
 }
 
-/// Declarative toolbar description for platform chrome adapters (Compose: n/a).
+/// Declarative toolbar description for chrome an app writes itself (Compose: n/a). `NavDisplay` does not read it:
+/// use `NavigationTitle`, `ToolbarItem` and `BackHandler` in the page.
 public struct NavToolbarSpec: Equatable, Sendable {
     public var title: String
     public var subtitle: String?

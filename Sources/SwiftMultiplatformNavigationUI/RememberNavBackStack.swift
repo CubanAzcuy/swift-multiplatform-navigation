@@ -43,13 +43,28 @@ public func rememberNavBackStack<K: NavKey>(_ elements: K..., file: StaticString
     return rememberNavBackStack(keys: elements.map { AnyNavKey($0) }, registry: registry, file: file, line: line, column: column &+ 1)
 }
 
-/// For keys of several types: register each in `registry`.
+/// For keys of several types: register each in `registry`. A saved stack with a key of a type that isn't registered is
+/// dropped, and the stack starts over.
 public func rememberNavBackStack(keys: [AnyNavKey], registry: NavKeyRegistry, file: StaticString = #fileID,
                                  line: UInt = #line, column: UInt = #column) -> NavBackStack {
     let saver = Saver<NavBackStack, Saved>(
-        save: { (try? $0.save(using: registry)).map { saved($0) } },
-        restore: { try? NavBackStack.restore(from: data($0), using: registry) })
+        save: {
+            do { return saved(try $0.save(using: registry)) }
+            catch { print("rememberNavBackStack: the stack can't be saved: \(error)"); return nil }
+        },
+        restore: {
+            do { return try NavBackStack.restore(from: data($0), using: registry) }
+            catch { print("rememberNavBackStack: saved stack dropped: \(error)"); return nil }
+        })
     return rememberSaveable(saver: saver, file: file, line: line, column: column) { NavBackStack(initial: keys) }
+}
+
+/// The `rememberSaveableCodable` state of the entries, saved with the screen's.
+func rememberCodableStateHolder(file: StaticString, line: UInt, column: UInt) -> CodableSaveableStateHolder {
+    let saver = Saver<CodableSaveableStateHolder, Saved>(
+        save: { saved($0.performSaveBlob()) },
+        restore: { CodableSaveableStateHolder.restore(from: data($0)) })
+    return rememberSaveable(saver: saver, file: file, line: line, column: column) { CodableSaveableStateHolder() }
 }
 
 /// Results handed back between entries (`ResultStoreNavEntryDecorator`), saved with the screen's state.

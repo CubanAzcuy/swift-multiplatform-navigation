@@ -226,6 +226,16 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         XCTAssertNotEqual(DialogScene(entries: Array(entries.prefix(2)), dialog: entries[1]).key, DialogScene(entries: entries, dialog: entries[2]).key)
     }
 
+    func testReplaceTopTakesAnotherContentKeyAndPopUpToGoesToTheNearest() {
+        let stack = NavBackStack(initial: [AnyNavKey(HostKey())])
+        for key in [KeyA(x: 1), KeyA(x: 2), KeyA(x: 1), KeyA(x: 3)] { stack.push(key) }
+        stack.popUpTo(KeyA(x: 1))
+        XCTAssertEqual(stack.count, 4)
+        stack.replaceTop(AnyNavKey(KeyA(x: 1), contentKey: "fresh"))
+        XCTAssertEqual(stack.keys.last?.contentKey, "fresh")
+        XCTAssertFalse(KeyA.navTypeId.contains("$"))
+    }
+
     /// 3. NavResultStore: single-pane pop delivery, live delivery in a 2-pane split view,
     ///    caller-scoped prefix isolation on pop, and performSave/restore across process death.
     func testNavResultStoreSinglePaneSplitPaneIsolationAndProcessDeath() {

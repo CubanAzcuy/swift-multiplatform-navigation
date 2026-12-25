@@ -68,6 +68,16 @@ public final class RetainedValuesStoreNavEntryDecorator: NavEntryDecorator {
     public func onPop(contentKey: String) { registry.clearChild(contentKey) }
 }
 
+/// The decorator with a registry that is itself retained: entries keep their values through a recreation of the screen, and
+/// not only while the decorator lives.
+public func rememberRetainedValuesStoreNavEntryDecorator(file: StaticString = #fileID, line: UInt = #line,
+                                                         column: UInt = #column) -> RetainedValuesStoreNavEntryDecorator {
+    let registry = retainRetainedValuesStoreRegistry(file: file, line: line, column: column)
+    return remember(ObjectIdentifier(registry), file: file, line: line, column: column &+ 1) {
+        RetainedValuesStoreNavEntryDecorator(registry: registry)
+    }
+}
+
 // MARK: - 3. Focus restore
 
 /// Per-entry focus controller provided to entry content (Compose: n/a).

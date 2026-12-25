@@ -66,7 +66,7 @@ public final class NavBackStack {
 
     /// Type-erased `popUpTo`.
     public func popUpTo(_ key: AnyNavKey, inclusive: Bool = false) {
-        guard let index = keys.firstIndex(of: key) else { return }
+        guard let index = keys.lastIndex(of: key) else { return }     // the nearest one, as popBackStack
         let start = max(keepRoot ? 1 : 0, inclusive ? index : index + 1)
         if start <= count - 1 {
             entries.removeSubrange(start..<count)
@@ -80,11 +80,11 @@ public final class NavBackStack {
 
     /// Type-erased `replaceTop`.
     public func replaceTop(_ key: AnyNavKey) {
-        if count == 0 {
-            entries.append(key)
-        } else {
-            entries[count - 1] = key
-        }
+        var all = entries.values
+        // Written whole: the list skips a key equal to the old one, and equality doesn't look at `contentKey`.
+        if let last = all.last, last == key, last.contentKey == key.contentKey { return }
+        if all.isEmpty { all = [key] } else { all[all.count - 1] = key }
+        entries.replaceAll(all)
     }
 
     /// Replaces the whole stack (old entries disappear, so their decorators get `onPop`).

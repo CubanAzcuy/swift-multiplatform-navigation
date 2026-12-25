@@ -63,9 +63,9 @@ public final class NavResultStore {
         values.removeValue(forKey: rawKey)
     }
 
-    /// Removes every result whose raw key starts with `prefix` (one entry's scope).
+    /// Removes every result of one entry's scope: the key `prefix` itself, or under "prefix/".
     public func removeResults(withPrefix prefix: String) {
-        for rawKey in values.keys where rawKey.hasPrefix(prefix) {
+        for rawKey in values.keys where rawKey == prefix || rawKey.hasPrefix(prefix + "/") {     // not "item-10" for "item-1"
             values.removeValue(forKey: rawKey)
         }
     }
@@ -165,9 +165,11 @@ public func ResultEffect<V: Sendable>(bus: NavResultEventBus, key: String,
                                       onResult: @escaping @MainActor (V) -> Void,
                                       file: StaticString = #fileID, line: UInt = #line,
                                       column: UInt = #column) {
-    LaunchedEffect(key, file: file, line: line, column: column) { _ in
+    // The newest closure: it may capture what has changed since the effect started.
+    let latest = rememberUpdatedState(onResult, file: file, line: line, column: column)
+    LaunchedEffect(key, ObjectIdentifier(bus), file: file, line: line, column: column &+ 1) { _ in
         for await value in bus.stream(forKey: key, as: type) {
-            onResult(value)
+            latest.value(value)
         }
     }
 }

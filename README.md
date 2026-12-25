@@ -1,5 +1,8 @@
 # Swift Multiplatform Navigation
 
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
+![State: experimental](https://img.shields.io/badge/state-experimental-orange)
+
 [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) for [Swift Multiplatform](https://github.com/CubanAzcuy/swift-multiplatform): your app owns the back
 stack, and `NavDisplay` shows it on iPhone, iPad, Mac, Apple TV, Android and Linux.
 
@@ -49,4 +52,8 @@ neighbours come from GitHub.
 
 ## License
 
+[Apache License 2.0](LICENSE).
+
 Parts are translated from the Android Open Source Project, under the Apache License 2.0. [NOTICE](NOTICE) says what comes from where; the license texts are in [LICENSES](LICENSES).
+
+Want to help? See [Contributing](CONTRIBUTING.md).

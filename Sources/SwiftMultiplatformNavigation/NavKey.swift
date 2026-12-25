@@ -63,11 +63,14 @@ public struct AnyNavKey: Hashable, @unchecked Sendable {
 
     public init<K: NavKey>(_ key: K, contentKey: String? = nil) {
         self.typeId = K.navTypeId
-        self.id = String(describing: key)
+        self.id = Self.id(of: key)
         self.contentKey = contentKey ?? self.id
         self.base = AnyHashable(key)
         self.encodePayload = { codec in try codec.encode(key) }
     }
+
+    /// With its type: `Detail(id: 1)` of two features are two screens.
+    fileprivate static func id<K: NavKey>(of key: K) -> String { "\(K.navTypeId):\(String(describing: key))" }
 
     /// Internal initializer used by `NavKeyRegistry.decode` for restored keys.
     private init(typeId: String, contentKey: String, base: AnyHashable, id: String,
@@ -122,7 +125,7 @@ public final class NavKeyRegistry: @unchecked Sendable {
     public func register<K: NavKey>(_ type: K.Type) {
         let decoder: Decoder = { codec, data in
             let key = try codec.decode(K.self, from: data)
-            return (AnyHashable(key), String(describing: key))
+            return (AnyHashable(key), AnyNavKey.id(of: key))
         }
         lock.lock()
         decoders[K.navTypeId] = decoder

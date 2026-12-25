@@ -160,7 +160,8 @@ public struct DialogScene: Scene {
     public let dialog: NavEntry
     public let content: () -> Void
 
-    public var key: String { "DialogScene" }
+    /// Its entry's, so that two dialogs on the stack are two scenes.
+    public var key: String { dialog.contentKey }
 
     public init(entries: [NavEntry], dialog: NavEntry) {
         self.entries = [dialog]

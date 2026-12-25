@@ -29,6 +29,9 @@ private struct DetailKey: NavKey {}
 private struct HostKey: NavKey {}
 private struct ChildKey: NavKey { let resultPrefix: String }
 
+private enum Movies { struct Detail: NavKey { let id: Int } }
+private enum Shows { struct Detail: NavKey { let id: Int } }
+
 // MARK: - Harness
 
 /// RetainObserver counting every lifecycle callback.
@@ -209,6 +212,18 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         XCTAssertTrue(a.retainedObject === aFirst, "A must return with the same retained object")
         XCTAssertEqual(a.savedState?.value, 42)
         composition.dispose()
+    }
+
+    /// Audit findings 045-12, 045-19.
+    func testScreensOfTwoFeaturesAndTwoDialogsAreTheirOwn() throws {
+        let movie = AnyNavKey(Movies.Detail(id: 1)), show = AnyNavKey(Shows.Detail(id: 1))
+        XCTAssertNotEqual(movie.contentKey, show.contentKey)
+        XCTAssertEqual(movie.contentKey, AnyNavKey(Movies.Detail(id: 1)).contentKey)
+        let registry = NavKeyRegistry()
+        registry.register(Movies.Detail.self)
+        XCTAssertEqual(try registry.decode(registry.encode([movie])).first?.id, movie.id)
+        let entries = [AnyNavKey(HostKey()), movie, show].map { NavEntry(key: $0) {} }
+        XCTAssertNotEqual(DialogScene(entries: Array(entries.prefix(2)), dialog: entries[1]).key, DialogScene(entries: entries, dialog: entries[2]).key)
     }
 
     /// 3. NavResultStore: single-pane pop delivery, live delivery in a 2-pane split view,

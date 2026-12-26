@@ -29,7 +29,7 @@ private final class Model: ViewModel {
     override func onCleared() { Model.cleared.append(name) }
 }
 
-@MainActor private final class Seen {
+private final class Seen {
     var stack: NavBackStack!
     var counts: [String: MutableState<Int>] = [:]
 }

@@ -41,7 +41,9 @@ public final class NavResultStore {
 
     /// Stores a result for `key`.
     public func setResult<V: Codable & Equatable & Sendable>(_ value: V, for key: NavResultKey<V>) {
-        values[key.rawKey] = try? codec.encode(value)
+        // A value that can't be encoded leaves the earlier one.
+        do { values[key.rawKey] = try codec.encode(value) }
+        catch { print("NavResultStore: \(key.rawKey) can't be encoded: \(error)") }
     }
 
     /// The stored result, if any (still stored afterwards).
@@ -113,7 +115,7 @@ public final class NavResultEventBus: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         let typeId = ObjectIdentifier(V.self)
-        if let boxes = streams[key], !boxes.isEmpty {
+        if let boxes = streams[key], boxes.contains(where: { $0.typeId == typeId }) {
             var delivered = false
             for box in boxes where box.typeId == typeId {
                 if let continuation = box.continuation as? AsyncStream<V>.Continuation,

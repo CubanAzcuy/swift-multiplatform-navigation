@@ -90,6 +90,9 @@ public func NavDisplay(backStack: NavBackStack, modifier: Modifier = .empty, con
                onEvent: onEvent, file: file, line: line, column: column &+ 6, onBack: onBack ?? { backStack.pop() })
 }
 
+/// A display's place in the code, without building a string on every pass.
+private struct NavCallSite: Hashable { let file: UnsafePointer<UInt8>, line: UInt, column: UInt }
+
 /// For entries already decorated with `rememberDecoratedNavEntries` (several back stacks, one display).
 public func NavDisplay(entries: [NavEntry], modifier: Modifier = .empty, contentAlignment: Alignment = .topStart,
                        sceneStrategies: [any SceneStrategy] = [SinglePaneSceneStrategy()],
@@ -101,7 +104,7 @@ public func NavDisplay(entries: [NavEntry], modifier: Modifier = .empty, content
                        file: StaticString = #fileID, line: UInt = #line, column: UInt = #column,
                        onBack: @escaping () -> Void) {
     precondition(!entries.isEmpty, "NavDisplay entries cannot be empty")
-    key(AnyHashable("\(file):\(line):\(column)")) {
+    key(AnyHashable(NavCallSite(file: file.utf8Start, line: line, column: column))) {
         let sceneState = rememberSceneState(entries: entries, sceneStrategies: sceneStrategies,
                                             sceneDecorators: sceneDecorators, onBack: onBack)
         // Predictive back handling
@@ -272,7 +275,9 @@ private func display(_ sceneState: SceneState, _ navigationEventState: MutableSt
                 CompositionLocalProvider(LocalEntriesToExcludeFromCurrentScene.provides(excluded[AnimatedSceneKey(overlay)] ?? []),
                                          LocalNavigationEvents.provides(events), LocalBackScope.provides(events?.pages ?? LocalBackScope.current),
                                          LocalNavAnimatedContentScope.provides(animatedContentScope)) {
-                    overlayContent(overlay, onBack: sceneState.onBack)
+                    overlayContent(overlay, onBack: {
+                        if let events { events.goingBack(.systemBack, sceneState.onBack) } else { sceneState.onBack() }
+                    })
                 }
             }
             // Popped: let onRemove finish its animation before it leaves the composition.

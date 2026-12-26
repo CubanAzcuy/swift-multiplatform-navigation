@@ -176,7 +176,7 @@ public struct DialogScene: Scene {
     public init(entries: [NavEntry], dialog: NavEntry) {
         self.entries = [dialog]
         self.dialog = dialog
-        let underlying = entries.filter { $0.contentKey != dialog.contentKey }
+        let underlying = Array(entries.dropLast())      // only the dialog itself: the same key may be under it
         self.previousEntries = underlying
         self.content = {
             for entry in underlying { entry.content() }

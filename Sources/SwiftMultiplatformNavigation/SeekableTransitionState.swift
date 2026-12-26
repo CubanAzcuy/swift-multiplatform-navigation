@@ -13,8 +13,8 @@ import SwiftMultiplatformRuntime
 // androidx.navigation3 seekable back transitions: the state platform back gestures drive
 // (iOS edge swipe, Android Predictive Back, desktop navigation gestures).
 
-/// Driven identically by every platform's back gesture: the gesture updates `progress`, and
-/// `finishInteractivePop` decides commit-or-cancel (Compose: n/a — Navigation 3's seekable back).
+/// A helper for a back gesture an app drives itself; `NavDisplay` does not use it (it has `SwiftMultiplatform`'s state of
+/// the same name). The gesture updates `progress`, and `finishInteractivePop` decides commit-or-cancel.
 /// All properties are observable `MutableState`s, so chrome and scenes can animate off them.
 public final class SeekableTransitionState {
     private let progressState = mutableStateOf(Float(0))

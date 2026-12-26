@@ -22,7 +22,7 @@ public func NavigationBackHandler(_ sceneState: SceneState, _ state: MutableStat
     let swipe = remember(file: file, line: line, column: column) { CupertinoBackSwipe() }
     swipe.scope = rememberCoroutineScope(file: file, line: line, column: column)
     swipe.onBack = { for _ in 0..<pops { onBackCompleted() } }
-    swipe.onCancel = onBackCancelled
+    swipe.onCancel = { DispatchQueue.main.async { onBackCancelled() } }          // `progress`, read in composition, is what calls it
     swipe.backScope = backScope
     BackHandler(enabled: enabled, file: file, line: line, column: column) { for _ in 0..<pops { onBackCompleted() } }
     let progress = swipe.progress

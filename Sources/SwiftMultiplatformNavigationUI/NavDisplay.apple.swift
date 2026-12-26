@@ -14,11 +14,12 @@ import SwiftMultiplatformNavigation
 
 private let dimmed: Float = 0.1
 
-private func slide(push: Bool, _ spec: AnimationSpec) -> ContentTransform {
-    let under = CupertinoMotion.navigationParallax
+/// Right to left, everything goes the other way, as `UINavigationController`'s.
+private func slide(push: Bool, _ spec: AnimationSpec, _ scope: AnimatedContentTransitionScope<NavSceneState>) -> ContentTransform {
+    let under = CupertinoMotion.navigationParallax, side: CGFloat = scope.layoutDirection == .rtl ? -1 : 1
     var transform = ContentTransform(
-        targetContentEnter: slideInHorizontally(animationSpec: spec) { push ? $0 : -$0 * under },
-        initialContentExit: slideOutHorizontally(animationSpec: spec) { push ? -$0 * under : $0 })
+        targetContentEnter: slideInHorizontally(animationSpec: spec) { side * (push ? $0 : -$0 * under) },
+        initialContentExit: slideOutHorizontally(animationSpec: spec) { side * (push ? -$0 * under : $0) })
     transform.coveredDim = dimmed
     transform.coveredDimSpec = spec
     return transform
@@ -28,14 +29,14 @@ private func slide(push: Bool, _ spec: AnimationSpec) -> ContentTransform {
 private var still: ContentTransform { ContentTransform(targetContentEnter: .None, initialContentExit: .None) }
 
 public func defaultTransitionSpec() -> NavTransitionSpec {
-    { _ in CupertinoMotion.reduceMotion ? still : slide(push: true, CupertinoMotion.navigation) }
+    { scope in CupertinoMotion.reduceMotion ? still : slide(push: true, CupertinoMotion.navigation, scope) }
 }
 public func defaultPopTransitionSpec() -> NavTransitionSpec {
-    { _ in CupertinoMotion.reduceMotion ? still : slide(push: false, CupertinoMotion.navigation) }
+    { scope in CupertinoMotion.reduceMotion ? still : slide(push: false, CupertinoMotion.navigation, scope) }
 }
 /// Linear, so that the pages are where the finger is; the spring after letting go moves the finger's place.
 public func defaultPredictivePopTransitionSpec() -> NavPredictivePopTransitionSpec {
-    { _, _ in slide(push: false, .tween(durationMillis: 300, easing: LinearEasing)) }
+    { scope, _ in slide(push: false, .tween(durationMillis: 300, easing: LinearEasing), scope) }
 }
 
 struct NavDim {

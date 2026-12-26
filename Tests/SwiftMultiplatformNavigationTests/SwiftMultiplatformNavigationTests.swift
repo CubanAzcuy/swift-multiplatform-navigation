@@ -226,6 +226,25 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         XCTAssertNotEqual(DialogScene(entries: Array(entries.prefix(2)), dialog: entries[1]).key, DialogScene(entries: entries, dialog: entries[2]).key)
     }
 
+    /// "c1" popped while "c10" lives, and the bus: kept for a late reader, the newest eight of them.
+    @MainActor func testPoppingOneCallerKeepsAKeyThatBeginsAlikeAndTheBusKeepsTheNewest() async {
+        let store = NavResultStore()
+        store.setResult("a", for: NavResultKey<String>("c1/pick"))
+        store.setResult("b", for: NavResultKey<String>("c10/pick"))
+        ResultStoreNavEntryDecorator(store: store).onPop(contentKey: "c1")
+        XCTAssertNil(store.getResult(for: NavResultKey<String>("c1/pick")))
+        XCTAssertEqual(store.consumeResult(for: NavResultKey<String>("c10/pick")), "b")
+        XCTAssertNil(store.getResult(for: NavResultKey<String>("c10/pick")), "consumed")
+        let bus = NavResultEventBus()
+        for i in 0..<10 { XCTAssertFalse(bus.send(i, forKey: "k"), "nobody reads yet") }
+        var values = bus.stream(forKey: "k", as: Int.self).makeAsyncIterator(), got: [Int] = []
+        for _ in 0..<8 { if let v = await values.next() { got.append(v) } }
+        XCTAssertEqual(got, Array(2..<10))
+        XCTAssertTrue(bus.send(10, forKey: "k"))
+        let next = await values.next()
+        XCTAssertEqual(next, 10)
+    }
+
     func testReplaceTopTakesAnotherContentKeyAndPopUpToGoesToTheNearest() {
         let stack = NavBackStack(initial: [AnyNavKey(HostKey())])
         for key in [KeyA(x: 1), KeyA(x: 2), KeyA(x: 1), KeyA(x: 3)] { stack.push(key) }

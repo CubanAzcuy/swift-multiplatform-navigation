@@ -7,7 +7,7 @@ func library(_ repo: String) -> Package.Dependency {
 }
 let core: (String) -> Target.Dependency = { .product(name: $0, package: "swift-multiplatform") }
 // Foundation brings 36 MB of data on Android and Linux; this has the few types that are needed.
-let foundation = Target.Dependency.product(name: "SwiftMultiplatformFoundation", package: "swift-multiplatform", condition: .when(platforms: [.android, .linux]))
+let foundation = Target.Dependency.product(name: "SwiftMultiplatformFoundation", package: "swift-multiplatform", condition: .when(platforms: [.android, .linux, .wasi]))
 
 let runtime = core("SwiftMultiplatformRuntime"), ui = core("SwiftMultiplatform")
 

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-#if os(Android) || os(Linux)
+#if os(Android) || os(Linux) || os(WASI)
 import SwiftMultiplatformFoundation
 #else
 import Foundation
@@ -124,7 +124,7 @@ public struct SplitViewScene: Scene {
 public struct SplitViewSceneStrategy: SceneStrategy {
     public let minWidth: Double
 
-    #if os(Android) || os(Linux)
+    #if os(Android) || os(Linux) || os(WASI)
     /// From 840 wide, where Google's list-detail starts its second pane (the expanded width class).
     public init(minWidth: Double = 840) {
         self.minWidth = minWidth

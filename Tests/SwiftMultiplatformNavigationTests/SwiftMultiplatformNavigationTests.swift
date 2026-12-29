@@ -289,7 +289,7 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         XCTAssertEqual(host.lastDelivered, "value-for-host#0")
 
         // 2. Split view: both panes are on screen; a result is delivered live, no pop needed.
-        width.value = 800
+        width.value = 900
         Snapshot.sendApplyNotifications()
         composition.recompose()
         backStack.push(ChildKey(resultPrefix: "host"))
@@ -324,7 +324,7 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         composition.dispose()
     }
 
-    /// 4. Switching availableWidth between 390 (single pane) and 800 (split view) moves entries
+    /// 4. Switching availableWidth between 390 (single pane) and 900 (split view: from 840 on Android and Linux) moves entries
     ///    between scenes without recreating their retained or saveable state.
     func testSceneStrategyBreakpointSwitchPreservesRetainedState() {
         let sidebar = ScreenRecorder()
@@ -364,7 +364,7 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         sidebar.savedState?.value = 22
 
         // Widen: split view shows both panes; neither entry's state is recreated.
-        width.value = 800
+        width.value = 900
         Snapshot.sendApplyNotifications()
         composition.recompose()
         XCTAssertTrue(detail.retainedObject === detailFirst, "detail must keep its retained object")
@@ -380,7 +380,7 @@ final class SwiftMultiplatformNavigationTests: XCTestCase {
         composition.recompose()
         XCTAssertEqual(detail.observer.exitedCount, 2)
         XCTAssertEqual(detail.observer.retiredCount, 0)
-        width.value = 800
+        width.value = 900
         Snapshot.sendApplyNotifications()
         composition.recompose()
         XCTAssertTrue(detail.retainedObject === detailFirst)

@@ -31,7 +31,7 @@ private func data(_ saved: Saved) -> Data { saved }
 #else
 private typealias Data = SwiftMultiplatformFoundation.Data
 private typealias Saved = [UInt8]
-private func saved(_ data: Data) -> Saved { data.bytes }
+private func saved(_ data: Data) -> Saved { [UInt8](data) }
 private func data(_ saved: Saved) -> Data { Data(saved) }
 #endif
 

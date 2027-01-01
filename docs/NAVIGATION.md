@@ -4,10 +4,14 @@
 
 ```swift
 let backStack = rememberNavBackStack(Home())
-NavDisplay(backStack: backStack, onEvent: { event in analytics.log(event) }, entryProvider: entryProvider { pages in
-    pages.entry(Home.self) { _ in HomeScreen() }
-    pages.entry(Details.self) { key in DetailsScreen(key.id) }
-})
+NavDisplay(
+    backStack: backStack,
+    onEvent: { event in analytics.log(event) },
+    entryProvider: entryProvider { pages in
+        pages.entry(Home.self) { _ in HomeScreen() }
+        pages.entry(Details.self) { key in DetailsScreen(key.id) }
+    }
+)
 ```
 
 ## The bar on iPhone, iPad and Mac

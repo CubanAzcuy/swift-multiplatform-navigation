@@ -10,6 +10,8 @@ let core: (String) -> Target.Dependency = { .product(name: $0, package: "swift-m
 let foundation = Target.Dependency.product(name: "SwiftMultiplatformFoundation", package: "swift-multiplatform", condition: .when(platforms: [.android, .linux, .wasi]))
 
 let runtime = core("SwiftMultiplatformRuntime"), ui = core("SwiftMultiplatform")
+// The iOS page motion and back swipe that NavDisplay uses on Apple.
+let cupertino = Target.Dependency.product(name: "SwiftMultiplatformCupertino", package: "swift-multiplatform", condition: .when(platforms: [.iOS, .tvOS, .macCatalyst, .visionOS]))
 
 let package = Package(
     name: "swift-multiplatform-navigation",
@@ -23,7 +25,7 @@ let package = Package(
         // The engine, modeled on androidx.navigation3 and free of any UI: NavKey, NavBackStack, NavEntry, decorators, NavResultStore, SceneStrategy.
         .target(name: "SwiftMultiplatformNavigation", dependencies: [runtime, foundation]),
         // navigation3-ui over it: NavDisplay, on iOS, tvOS, Mac Catalyst, Android and Linux. Empty elsewhere.
-        .target(name: "SwiftMultiplatformNavigationUI", dependencies: ["SwiftMultiplatformNavigation", ui, runtime, foundation]),
+        .target(name: "SwiftMultiplatformNavigationUI", dependencies: ["SwiftMultiplatformNavigation", ui, runtime, foundation, cupertino]),
         .testTarget(name: "SwiftMultiplatformNavigationTests", dependencies: ["SwiftMultiplatformNavigation", runtime]),
         .testTarget(name: "SwiftMultiplatformNavigationUITests", dependencies: ["SwiftMultiplatformNavigationUI", "SwiftMultiplatformNavigation", ui, runtime]),
     ],

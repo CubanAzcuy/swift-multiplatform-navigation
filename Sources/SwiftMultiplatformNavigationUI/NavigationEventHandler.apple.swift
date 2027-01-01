@@ -7,6 +7,7 @@
 import UIKit
 import SwiftMultiplatformRuntime
 import SwiftMultiplatform
+import SwiftMultiplatformCupertino
 
 /// Back for a `NavDisplay`: `NavigationStack`'s swipe, the back button, Escape and the TV remote's Menu. While a finger
 /// swipes, the gesture's progress goes to `state`. `scope`: the pages, whose handlers a swipe asks first.

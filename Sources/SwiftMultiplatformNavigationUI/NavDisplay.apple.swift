@@ -7,6 +7,7 @@
 import UIKit
 import SwiftMultiplatformRuntime
 import SwiftMultiplatform
+import SwiftMultiplatformCupertino
 import SwiftMultiplatformNavigation
 
 // NavigationStack's motion (cupertino/Navigation.swift): the page slides over from the side on UIKit's push spring,

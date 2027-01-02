@@ -45,7 +45,7 @@ final class NavDisplayAppleTests: XCTestCase {
                     let count = rememberSaveable { mutableStateOf(0) }
                     seen.counts[name] = count
                     viewModel(Model.self) { Model() }.name = name
-                    SwiftMultiplatform.Text("\(name) \(count.value)")
+                    SwiftMultiplatform.BasicText("\(name) \(count.value)")
                 }
             }
         }

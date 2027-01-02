@@ -52,7 +52,7 @@ final class NavDisplayTests: XCTestCase {
                     seen.counts[name] = count
                     viewModel(Model.self) { Model() }.name = name
                     let picked = LocalNavResultStore.current?.getResult(for: NavResultKey<String>("\(name)/pick"))
-                    SwiftMultiplatform.Text(picked.map { "\(name) got \($0)" } ?? "\(name) \(count.value)")
+                    SwiftMultiplatform.BasicText(picked.map { "\(name) got \($0)" } ?? "\(name) \(count.value)")
                 }
             }
         }
